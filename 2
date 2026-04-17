@@ -1,0 +1,65 @@
+using System;
+using System.IO;
+using System.Threading;
+using System.Windows.Forms;
+
+public partial class Form1 : Form
+{
+    Thread t;
+    bool cancel = false;
+
+    public Form1()
+    {
+        InitializeComponent();
+    }
+
+    // старт
+    private void button1_Click(object sender, EventArgs e)
+    {
+        cancel = false;
+
+        t = new Thread(() => EncryptFile(textBox1.Text));
+        t.Start();
+    }
+
+    
+    private void button2_Click(object sender, EventArgs e) // скасування
+    {
+        cancel = true;
+        label1.Text = "Скасовано";
+    }
+
+    void EncryptFile(string path)
+    {
+        try
+        {
+            string text = File.ReadAllText(path);
+            string result = "";
+
+            foreach (char c in text)
+            {
+                if (cancel) return;
+
+                char newChar = (char)(c + 3);
+                result += newChar;
+
+                Thread.Sleep(10);
+            }
+
+            File.WriteAllText("encrypted.txt", result);
+
+            // оновится
+            Invoke((MethodInvoker)(() =>
+            {
+                label1.Text = "Готово";
+            }));
+        }
+        catch
+        {
+            Invoke((MethodInvoker)(() =>
+            {
+                label1.Text = "Помилка";
+            }));
+        }
+    }
+}
