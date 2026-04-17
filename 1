@@ -1,0 +1,63 @@
+using System;
+using System.IO;
+using System.Threading;
+
+class Program
+{
+    static bool cancel = false;
+
+    static void Main()
+    {
+        Console.WriteLine("Введіть шлях:");
+        string path = Console.ReadLine();
+
+        Thread t = new Thread(() => EncryptFile(path));
+        t.Start();
+
+        Console.WriteLine("q  щоб скасувати");
+
+        while (t.IsAlive)
+        {
+            if (Console.KeyAvailable)
+            {
+                if (Console.ReadKey(true).Key == ConsoleKey.Q)
+                {
+                    cancel = true;
+                    Console.WriteLine("Скасовуеться");
+                    break;
+                }
+            }
+        }
+
+        t.Join();
+        Console.WriteLine("Кінець");
+    }
+
+    static void EncryptFile(string path)
+    {
+        try
+        {
+            string text = File.ReadAllText(path);
+            string result = "";
+
+            foreach (char c in text)
+            {
+                if (cancel) return;
+
+                
+                char newChar = (char)(c + 3); //шифр
+                result += newChar;
+
+                Thread.Sleep(10); 
+            }
+
+            File.WriteAllText("encrypted.txt", result);
+
+            Console.WriteLine("Зашифровано!");
+        }
+        catch
+        {
+            Console.WriteLine("Помилка");
+        }
+    }
+}
